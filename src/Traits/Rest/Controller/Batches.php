@@ -10,6 +10,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Importers\Traits\Rest\Controller;
 
 use SugarCommerce\Text\CsvReader;
+use SugarCommerce\Importers\Csv\Upload;
 use SugarCommerce\Importers\Operation;
 use SugarCommerce\Importers\Progress;
 use SugarCommerce\Importers\Row\Resolve;
@@ -120,6 +121,13 @@ trait Batches {
 
 			if ( $commit && is_callable( $operation->get( 'after_import' ) ) ) {
 				call_user_func( $operation->get( 'after_import' ), $state, $file );
+			}
+
+			// Imported: the file has done its job, and a customer list is
+			// not left on disk for the clear-out. A check leaves it, for
+			// the import that follows.
+			if ( $commit ) {
+				Upload::discard( (string) $file['uuid'] );
 			}
 		}
 

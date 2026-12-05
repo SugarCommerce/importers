@@ -85,6 +85,11 @@ final class Importers {
 
 		Controller::boot();
 
+		// Registered now, not when the first file arrives, so the folder
+		// is guarded on admin_init and is among the folders a plugin
+		// checks (Folders::all()) from the first request.
+		Upload::folder();
+
 		// Files outlive the transients that describe them, and an import
 		// nobody finished leaves a customer list on disk. Once a day is
 		// often enough for something with a lifetime of a day.

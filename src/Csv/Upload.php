@@ -13,6 +13,8 @@ declare( strict_types=1 );
 namespace SugarCommerce\Importers\Csv;
 
 use SugarCommerce\Importers\Utils\Runtime;
+use SugarCommerce\Storage\Folders\Folder;
+use SugarCommerce\Storage\Folders\Folders;
 use SugarCommerce\Text\CsvReader;
 use WP_Error;
 
@@ -24,23 +26,31 @@ use WP_Error;
  * of one import, and an attachment is a public URL and a row in the media
  * screen for ever.
  *
- * So it goes in a directory of its own under uploads, named by a UUID, with
- * an index.php and a .htaccess beside it, and it is remembered in a transient
- * that expires. What is stored about it — including who uploaded it — is the
- * only thing standing between one administrator's import and another's, so
- * the ownership check is not optional and not skippable.
+ * So it goes in a folder of its own under uploads, registered with
+ * sugarcommerce/storage (its .htaccess, index files and nginx rules, and any
+ * check a plugin makes of `Folders::all()`), under 32 random letters and
+ * digits that have nothing to do with the UUID the screen and the REST
+ * routes use. Only a transient on the site, which expires, says which file
+ * is which UUID's -- so the UUID, seen in a request, leads nobody to the
+ * file on a server that ignores .htaccess.
+ *
+ * What is stored about it — including who uploaded it — is the only thing
+ * standing between one administrator's import and another's, so the
+ * ownership check is not optional and not skippable. The file is deleted
+ * when the import finishes, when the person starts again with another, or
+ * by the daily clear-out a day after it arrived.
  */
 final class Upload {
-
-	/**
-	 * The directory under uploads.
-	 */
-	private const string DIRECTORY = 'importers';
 
 	/**
 	 * How long a file is kept.
 	 */
 	private const int LIFETIME = DAY_IN_SECONDS;
+
+	/**
+	 * What a stored file's name looks like, without `.csv`.
+	 */
+	public const string NAME = '/^[A-Za-z0-9]{32}$/';
 
 	/**
 	 * What a CSV file is allowed to look like from the inside.
@@ -80,8 +90,8 @@ final class Upload {
 		}
 
 		// The name is the reader's, not the filesystem's: what is written to
-		// disk is a UUID. This is only kept to show them which file they
-		// picked.
+		// disk is a random name. This is only kept to show them which file
+		// they picked.
 		$name = sanitize_file_name( (string) $file['name'] );
 
 		if ( 'csv' !== strtolower( (string) pathinfo( $name, PATHINFO_EXTENSION ) ) ) {
@@ -97,14 +107,16 @@ final class Upload {
 			);
 		}
 
-		$directory = self::directory( $page );
+		$directory = self::directory();
 
 		if ( $directory instanceof WP_Error ) {
 			return $directory;
 		}
 
+		// Two names: the UUID the screen asks for it by, and the file's own,
+		// which only the transient below ties to it.
 		$uuid = wp_generate_uuid4();
-		$path = trailingslashit( $directory ) . $uuid . '.csv';
+		$path = trailingslashit( $directory ) . wp_generate_password( 32, false, false ) . '.csv';
 
 		if ( ! move_uploaded_file( (string) $file['tmp_name'], $path ) ) {
 			return new WP_Error( 'not_saved', __( 'The file could not be saved.', 'sugarcommerce' ) );
@@ -194,16 +206,27 @@ final class Upload {
 	 * @return int How many were removed.
 	 */
 	public static function sweep(): int {
-		$base = self::base();
+		return self::sweep_at( time() );
+	}
+
+	/**
+	 * Remove what is left of imports nobody finished, as of a moment.
+	 *
+	 * @param int $now The moment to judge by.
+	 *
+	 * @return int How many were removed.
+	 */
+	public static function sweep_at( int $now ): int {
+		$base = self::folder()->path();
 
 		if ( ! is_dir( $base ) ) {
 			return 0;
 		}
 
 		$removed = 0;
-		$cutoff  = time() - self::LIFETIME;
+		$cutoff  = $now - self::LIFETIME;
 
-		foreach ( (array) glob( trailingslashit( $base ) . '*/*.csv' ) as $path ) {
+		foreach ( (array) glob( trailingslashit( $base ) . '*.csv' ) as $path ) {
 			if ( (int) filemtime( (string) $path ) > $cutoff ) {
 				continue;
 			}
@@ -218,83 +241,46 @@ final class Upload {
 	}
 
 	/**
-	 * Where a page's uploads go, made if it is not there.
+	 * The folder, as sugarcommerce/storage keeps it.
 	 *
-	 * @param string $page The page.
+	 * Registered with storage, so its guard files are written on
+	 * `admin_init` with every other protected folder's, and a plugin that
+	 * checks its folders (`Folders::all()`) checks this one too. One flat
+	 * folder: a file lives a day, and the screen it belongs to is in the
+	 * transient.
+	 *
+	 * @return Folder
+	 */
+	public static function folder(): Folder {
+		$id = Runtime::key();
+
+		return Folders::get( $id ) ?? Folders::register(
+			$id,
+			[
+				'auto_protect' => true,
+				'dated'        => false,
+			]
+		) ?? new Folder( $id );
+	}
+
+	/**
+	 * Where uploads go, made and guarded if they are not.
+	 *
+	 * Guarded here as well as on `admin_init`: a file arrives over REST,
+	 * which does not run `admin_init`. A folder whose guard files cannot be
+	 * written takes no file.
 	 *
 	 * @return string|WP_Error
 	 */
-	private static function directory( string $page ): string|WP_Error {
-		$base = self::base();
+	private static function directory(): string|WP_Error {
+		$folder  = self::folder();
+		$guarded = $folder->protect();
 
-		if ( ! is_dir( $base ) && ! wp_mkdir_p( $base ) ) {
-			return new WP_Error( 'no_directory', __( 'The uploads directory could not be written to.', 'sugarcommerce' ) );
+		if ( $guarded instanceof WP_Error ) {
+			return new WP_Error( 'no_directory', __( 'The import folder could not be created and protected.', 'sugarcommerce' ) );
 		}
 
-		self::protect( $base );
-
-		$directory = trailingslashit( $base ) . sanitize_key( $page );
-
-		if ( ! is_dir( $directory ) && ! wp_mkdir_p( $directory ) ) {
-			return new WP_Error( 'no_directory', __( 'The import directory could not be created.', 'sugarcommerce' ) );
-		}
-
-		return $directory;
-	}
-
-	/**
-	 * The directory all of them go under.
-	 *
-	 * @return string
-	 */
-	private static function base(): string {
-		$uploads = wp_upload_dir();
-
-		return trailingslashit( (string) $uploads['basedir'] ) . self::DIRECTORY;
-	}
-
-	/**
-	 * Keep the directory from being served or listed.
-	 *
-	 * Both files, and the result of writing them is checked — the old version
-	 * wrote and moved on, so a directory that could not be protected looked
-	 * exactly like one that could.
-	 *
-	 * Worth being honest about what this buys: `.htaccess` is Apache's, and a
-	 * site on nginx ignores it. What actually keeps these files private is
-	 * that nothing links to them and the name is a UUID. The two files are
-	 * the belt; the name is the braces.
-	 *
-	 * @param string $directory The directory.
-	 *
-	 * @return void
-	 */
-	private static function protect( string $directory ): void {
-		$files = [
-			'.htaccess' => "Options -Indexes\nRequire all denied\n",
-			'index.php' => "<?php\n// Silence is golden.\n",
-		];
-
-		foreach ( $files as $name => $contents ) {
-			$path = trailingslashit( $directory ) . $name;
-
-			if ( file_exists( $path ) ) {
-				continue;
-			}
-
-			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- WP_Filesystem needs credentials that an upload handler has no way to ask for; this writes two fixed files into a directory it just created.
-			if ( false === file_put_contents( $path, $contents ) ) {
-				_doing_it_wrong(
-					__METHOD__,
-					sprintf(
-						/* translators: %s: a directory path. */
-						esc_html__( 'The import directory %s could not be protected from being served directly. Uploaded files are named unguessably, but the directory should not be public.', 'sugarcommerce' ),
-						esc_html( $directory )
-					),
-					'3.0.0'
-				);
-			}
-		}
+		return $folder->path();
 	}
 
 	/**
@@ -308,12 +294,9 @@ final class Upload {
 		if ( function_exists( 'finfo_open' ) ) {
 			$finfo = finfo_open( FILEINFO_MIME_TYPE );
 
+			// Freed when it goes out of scope: finfo_close() is deprecated.
 			if ( false !== $finfo ) {
-				$type = (string) finfo_file( $finfo, $path );
-
-				finfo_close( $finfo );
-
-				return $type;
+				return (string) finfo_file( $finfo, $path );
 			}
 		}
 

@@ -187,11 +187,17 @@ with each cell made safe to open in a spreadsheet by `sugarcommerce/text`'s
 
 ## Files
 
-An upload must have a `.csv` name and CSV inside it. It is stored under
-`uploads/importers/{screen}/` with a UUID for a name, in a directory that
-refuses to be served or listed, described by a transient for a day, and
-only to the person who uploaded it and only through the screen it was
-uploaded to. A daily sweep deletes files nobody finished. A byte-order mark,
+An upload must have a `.csv` name and CSV inside it. It is stored in
+`uploads/{key}/` (`uploads/sugarcommerce_importers/` unprefixed), a folder
+registered with `sugarcommerce/storage` as soon as a screen is -- an
+.htaccess that refuses everything, index files, `Folders::server_rules()`
+for nginx, and listed in `Folders::all()` for a plugin that checks its
+folders. Its name there is 32 random letters and digits, unrelated to the
+UUID the screen and the routes use; only a transient, for a day, ties the
+two, and it is read only for the person who uploaded it and only through
+the screen it was uploaded to. The file is deleted once the import
+finishes (a check leaves it for the import), when the person starts again,
+or by a daily sweep a day after it arrived. A byte-order mark,
 blank lines and duplicate header names are dealt with; a row with the wrong
 number of columns is padded or trimmed and reported.
 
@@ -304,9 +310,9 @@ the family is never taken for an unprefixed copy.
   preview, check, import, progress and removal are refused to anyone else.
 * A file that is not a CSV: the name must end in `.csv` and the contents
   must read as text to `finfo`, whatever the name says.
-* A path from the request: what is written is a fresh UUID under a private
-  uploads folder (denied to the web, no listing); the name sent is only
-  shown back.
+* A path from the request: what is written is a fresh random name under a
+  private uploads folder (denied to the web, no listing), unrelated to the
+  UUID a request carries; the name sent is only shown back.
 * A forged column match: only the operation's own fields are read from a
   mapping, and the columns are looked up, never evaluated.
 * Spreadsheet formulas in the sample file: its cells go through

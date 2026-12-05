@@ -55,8 +55,21 @@ function ri_reset_globals(): void {
 		( new ReflectionProperty( 'SugarCommerce\\Importers\\Rest\\Controller', 'booted' ) )->setValue( null, false );
 	}
 
-	$_GET  = [];
-	$_POST = [];
+	if ( isset( $GLOBALS['ri_uploads'] ) && is_dir( $GLOBALS['ri_uploads'] ) ) {
+		ri_remove( $GLOBALS['ri_uploads'] );
+	}
+
+	$GLOBALS['ri_uploads'] = sys_get_temp_dir() . '/sugarcommerce-importers-' . getmypid() . '-' . bin2hex( random_bytes( 4 ) );
+
+	mkdir( $GLOBALS['ri_uploads'], 0777, true );
+
+	if ( class_exists( 'SugarCommerce\\Storage\\Folders\\Folders' ) ) {
+		SugarCommerce\Storage\Folders\Folders::forget();
+	}
+
+	$_GET   = [];
+	$_POST  = [];
+	$_FILES = [];
 
 	if ( class_exists( 'SugarCommerce\\Importers\\Row\\Resolve' ) ) {
 		SugarCommerce\Importers\Row\Resolve::forget();
@@ -64,6 +77,75 @@ function ri_reset_globals(): void {
 
 	if ( class_exists( 'SugarCommerce\\Importers\\Csv\\Reader' ) ) {
 		SugarCommerce\Text\CsvReader::forget();
+	}
+}
+
+/**
+ * Remove a folder and everything in it.
+ *
+ * @param string $directory The folder.
+ *
+ * @return void
+ */
+function ri_remove( string $directory ): void {
+	foreach ( (array) scandir( $directory ) as $name ) {
+		if ( '.' === $name || '..' === $name ) {
+			continue;
+		}
+
+		$path = $directory . '/' . $name;
+
+		is_dir( $path ) ? ri_remove( $path ) : unlink( $path );
+	}
+
+	rmdir( $directory );
+}
+
+if ( ! function_exists( 'wp_upload_dir' ) ) {
+	function wp_upload_dir( $time = null, $create_dir = true, $refresh_cache = false ) {
+		return [
+			'basedir' => $GLOBALS['ri_uploads'],
+			'baseurl' => 'https://example.test/wp-content/uploads',
+		];
+	}
+}
+
+if ( ! function_exists( 'wp_mkdir_p' ) ) {
+	function wp_mkdir_p( $path ) {
+		return is_dir( $path ) || mkdir( $path, 0777, true );
+	}
+}
+
+if ( ! function_exists( 'trailingslashit' ) ) {
+	function trailingslashit( $value ) {
+		return rtrim( (string) $value, '/\\' ) . '/';
+	}
+}
+
+if ( ! function_exists( 'wp_delete_file' ) ) {
+	function wp_delete_file( $path ) {
+		if ( is_file( $path ) ) {
+			unlink( $path );
+		}
+	}
+}
+
+if ( ! function_exists( 'sanitize_file_name' ) ) {
+	function sanitize_file_name( $name ) {
+		return (string) preg_replace( '/[^A-Za-z0-9._-]/', '', str_replace( ' ', '-', (string) $name ) );
+	}
+}
+
+if ( ! function_exists( 'wp_generate_password' ) ) {
+	function wp_generate_password( $length = 12, $special_chars = true, $extra_special_chars = false ) {
+		$chars    = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+		$password = '';
+
+		for ( $i = 0; $i < $length; $i++ ) {
+			$password .= $chars[ random_int( 0, strlen( $chars ) - 1 ) ];
+		}
+
+		return $password;
 	}
 }
 
