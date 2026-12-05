@@ -131,8 +131,42 @@ final class UploadTest extends TestCase {
 	}
 
 	/**
-	 * Throwing it away removes the file and the transient.
+	 * Without being told, the folder is the build's own, directly under
+	 * uploads.
 	 */
+	public function test_the_folder_is_the_builds_own_by_default(): void {
+		$this->assertSame( Runtime::key(), Upload::folder()->relative() );
+	}
+
+	/**
+	 * A plugin puts the folder under its own root, inside the folder that
+	 * guards it, and a file arrives there.
+	 */
+	public function test_a_plugin_says_where_the_folder_is(): void {
+		Folders::register(
+			'shop_private',
+			[
+				'path'  => 'shop/private',
+				'dated' => false,
+			]
+		);
+
+		$folder = Upload::locate( 'shop/private', 'imports', [ 'within' => 'shop_private' ] );
+
+		$this->assertSame( 'shop/private/imports', $folder->relative() );
+		$this->assertSame( $folder, Folders::get( Runtime::key() ) );
+		$this->assertSame( 'shop_private', $folder->parent()?->id() );
+
+		$stored = $this->receive();
+
+		$this->assertStringStartsWith( $folder->path() . '/', (string) $stored['path'] );
+		$this->assertFileExists( $folder->path() . '/index.php' );
+		$this->assertFileDoesNotExist( $folder->path() . '/.htaccess', 'The root refuses for it.' );
+		$this->assertFileExists( dirname( $folder->path() ) . '/.htaccess' );
+	}
+
+	/**
+	 * Throwing it away removes the file and the transient.
 	public function test_discarding_removes_the_file(): void {
 		$stored = $this->receive();
 

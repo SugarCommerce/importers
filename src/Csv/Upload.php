@@ -43,6 +43,13 @@ use WP_Error;
 final class Upload {
 
 	/**
+	 * Where the plugin wants the folder, and anything else it says of it.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private static array $place = [];
+
+	/**
 	 * How long a file is kept.
 	 */
 	private const int LIFETIME = DAY_IN_SECONDS;
@@ -252,15 +259,47 @@ final class Upload {
 	 * @return Folder
 	 */
 	public static function folder(): Folder {
-		$id = Runtime::key();
-
-		return Folders::get( $id ) ?? Folders::register(
-			$id,
+		$id     = Runtime::key();
+		$config = array_merge(
+			self::$place,
 			[
 				'auto_protect' => true,
 				'dated'        => false,
 			]
-		) ?? new Folder( $id );
+		);
+
+		return Folders::get( $id ) ?? Folders::register( $id, $config ) ?? new Folder( $id, $config );
+	}
+
+	/**
+	 * Put the folder where the plugin keeps its private files.
+	 *
+	 * Without this it is `uploads/{prefix}_sugarcommerce_importers/`, a
+	 * folder of its own named for the build. A plugin that keeps its
+	 * private folders under one guarded root says where, and which
+	 * registered folder covers it:
+	 *
+	 *     Upload::locate( 'shop/private', 'imports', [ 'within' => 'shop_private' ] );
+	 *     // uploads/shop/private/imports/
+	 *
+	 * Called before the first screen is registered, or again after: the
+	 * folder is registered afresh where it is now said to be.
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param string               $base   Where under uploads, as a path.
+	 * @param string               $slug   The folder's own name in there.
+	 * @param array<string, mixed> $config Anything else storage is told of
+	 *                                     it, such as `within`.
+	 *
+	 * @return Folder
+	 */
+	public static function locate( string $base, string $slug = 'imports', array $config = [] ): Folder {
+		self::$place = array_merge( $config, [ 'path' => trim( $base, '/' ) . '/' . trim( $slug, '/' ) ] );
+
+		Folders::forget( Runtime::key() );
+
+		return self::folder();
 	}
 
 	/**

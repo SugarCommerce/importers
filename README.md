@@ -201,6 +201,14 @@ or by a daily sweep a day after it arrived. A byte-order mark,
 blank lines and duplicate header names are dealt with; a row with the wrong
 number of columns is padded or trimmed and reported.
 
+A plugin that keeps its private files under one guarded root says where,
+with a base path and the folder's name, and which registered folder covers
+it:
+
+```php
+Upload::locate( 'shop/private', 'imports', [ 'within' => 'shop_private' ] ); // uploads/shop/private/imports/
+```
+
 ## Icons
 
 A tab and an operation each take an `icon`, drawn before the label, in

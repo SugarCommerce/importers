@@ -64,6 +64,7 @@ function ri_reset_globals(): void {
 	mkdir( $GLOBALS['ri_uploads'], 0777, true );
 
 	if ( class_exists( 'SugarCommerce\\Storage\\Folders\\Folders' ) ) {
+		( new ReflectionProperty( 'SugarCommerce\\Importers\\Csv\\Upload', 'place' ) )->setValue( null, [] );
 		SugarCommerce\Storage\Folders\Folders::forget();
 	}
 
