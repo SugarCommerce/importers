@@ -365,6 +365,25 @@ final class ImporterTest extends TestCase {
 	}
 
 	/**
+	 * A tab declared without a label, or named only by an operation, is
+	 * its key as words: `by_product` is "By product", not "By_product".
+	 */
+	public function test_a_tab_without_a_label_is_its_key_as_words(): void {
+		$importer = $this->importer(
+			[
+				'tabs'       => [ 'by_product' => [ 'icon' => '' ] ],
+				'operations' => [
+					'products'  => [ 'tab' => 'by_product', 'fields' => [ 'sku' => 'Code' ], 'process_callback' => '__return_true' ],
+					'customers' => [ 'tab' => 'mailing-list', 'fields' => [ 'email' => 'Email' ], 'process_callback' => '__return_true' ],
+				],
+			]
+		);
+
+		$this->assertSame( 'By product', $importer->tabs()['by_product']['label'] );
+		$this->assertSame( 'Mailing list', $importer->tabs()['mailing-list']['label'] );
+	}
+
+	/**
 	 * Tabs appear when there is more than one group, and not before.
 	 */
 	public function test_tabs_appear_only_when_there_is_more_than_one(): void {

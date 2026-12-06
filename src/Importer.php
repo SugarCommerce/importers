@@ -15,6 +15,7 @@ namespace SugarCommerce\Importers;
 use SugarCommerce\Importers\Utils\Runtime;
 use SugarCommerce\Plugin\Assets;
 use SugarCommerce\StatusBadge\StatusBadge;
+use SugarCommerce\Text\Text;
 
 /**
  * One import screen, and the operations on it.
@@ -106,7 +107,7 @@ final class Importer {
 		foreach ( $declared as $key => $tab ) {
 			$tabs[ sanitize_key( (string) $key ) ] = is_array( $tab )
 				? array_merge( [
-					'label' => ucfirst( (string) $key ),
+					'label' => Text::humanize( (string) $key ),
 					'icon' => '',
 				], $tab )
 				: [
@@ -120,7 +121,7 @@ final class Importer {
 
 			if ( '' !== $named && ! isset( $tabs[ $named ] ) ) {
 				$tabs[ $named ] = [
-					'label' => ucfirst( str_replace( [ '_', '-' ], ' ', $named ) ),
+					'label' => Text::humanize( $named ),
 					'icon' => '',
 				];
 			}

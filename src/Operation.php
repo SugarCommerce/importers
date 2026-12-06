@@ -14,6 +14,7 @@ namespace SugarCommerce\Importers;
 
 use SugarCommerce\Importers\Csv\Sample;
 use SugarCommerce\Importers\Row\Pipeline;
+use SugarCommerce\Text\Text;
 use WP_Error;
 
 /**
@@ -54,7 +55,7 @@ final class Operation {
 		$this->key    = sanitize_key( $key );
 		$this->config = array_merge(
 			[
-				'title'             => ucfirst( str_replace( [ '_', '-' ], ' ', $this->key ) ),
+				'title'             => Text::humanize( $this->key ),
 				'description'       => '',
 				// Empty for the default: Heroicons' arrow-up-tray, or the
 				// upload Dashicon without sugarcommerce/fields to draw it.
@@ -107,7 +108,7 @@ final class Operation {
 
 			$normalized[ (string) $key ] = array_merge(
 				[
-					'label'    => ucfirst( str_replace( [ '_', '-' ], ' ', (string) $key ) ),
+					'label'    => Text::humanize( (string) $key ),
 					'type'     => 'string',
 					'required' => false,
 				],

@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\Importers\Csv;
 
 use SugarCommerce\Text\Csv;
+use SugarCommerce\Text\Text;
 
 /**
  * A file showing what the importer expects.
@@ -118,7 +119,7 @@ final class Sample {
 			'term'       => 'A Category',
 			'user'       => 'someone@example.com',
 			'attachment' => 'https://example.com/image.jpg',
-			default      => ucfirst( str_replace( [ '_', '-' ], ' ', $key ) ),
+			default      => Text::humanize( $key ),
 		};
 	}
 }
