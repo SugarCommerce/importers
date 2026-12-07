@@ -13,6 +13,8 @@ use SugarCommerce\Plugin\Build;
 
 /**
  * The screen's icons, and each field type's line saying what it takes.
+ *
+ * @since 1.0.0
  */
 trait Glyphs {
 
@@ -23,6 +25,7 @@ trait Glyphs {
 	 * these, and they are whatever this screen's icons are.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function icons(): void {
 		echo '<template class="importers__icons">';
@@ -40,6 +43,7 @@ trait Glyphs {
 	 * @param array<string, mixed> $field The field's declaration.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function describe( array $field ): string {
 		$type = (string) ( $field['type'] ?? 'string' );
@@ -90,6 +94,7 @@ trait Glyphs {
 	 * @param int    $size Its size in pixels, for the SVG.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function ui_icon( string $name, int $size = 20 ): string {
 		$pair = self::ICONS[ $name ];
@@ -117,6 +122,7 @@ trait Glyphs {
 	 * @param mixed $value An icon.
 	 *
 	 * @return string Markup, or '' when there is no icon to draw.
+	 * @since 1.0.0
 	 */
 	private static function icon( mixed $value ): string {
 		$icons = self::icon_kit();
@@ -152,6 +158,7 @@ trait Glyphs {
 	 * sugarcommerce/fields is not there to draw it.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function default_icon(): string {
 		return null !== self::icon_kit() ? 'heroicons-outline:arrow-up-tray' : 'upload';
@@ -165,6 +172,7 @@ trait Glyphs {
 	 * unprefixed copy.
 	 *
 	 * @return class-string|null
+	 * @since 1.0.0
 	 */
 	private static function icon_kit(): ?string {
 		$icons = Build::sibling( __NAMESPACE__, 4, 'Fields\\Icons\\Icons' );

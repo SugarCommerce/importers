@@ -39,6 +39,8 @@ use WP_Error;
  * ownership check is not optional and not skippable. The file is deleted
  * when the import finishes, when the person starts again with another, or
  * by the daily clear-out a day after it arrived.
+ *
+ * @since 1.0.0
  */
 final class Upload {
 
@@ -83,6 +85,7 @@ final class Upload {
 	 * @param string $field The form field it arrived in.
 	 *
 	 * @return array<string, mixed>|WP_Error What was stored about it.
+	 * @since 1.0.0
 	 */
 	public static function receive( string $page, string $field = 'import_file' ): array|WP_Error {
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- the REST controller verified the request; every part of $_FILES that is used is sanitized or validated below, and tmp_name is PHP's own path rather than anything the client sent.
@@ -166,6 +169,7 @@ final class Upload {
 	 * @param string $uuid The file.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public static function find( string $uuid ): ?array {
 		$stored = get_transient( Runtime::key( 'file_' . $uuid ) );
@@ -189,6 +193,7 @@ final class Upload {
 	 * @param string $uuid The file.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function discard( string $uuid ): bool {
 		$stored = self::find( $uuid );
@@ -211,6 +216,7 @@ final class Upload {
 	 * year of abandoned uploads is a directory of customer lists.
 	 *
 	 * @return int How many were removed.
+	 * @since 1.0.0
 	 */
 	public static function sweep(): int {
 		return self::sweep_at( time() );
@@ -222,6 +228,7 @@ final class Upload {
 	 * @param int $now The moment to judge by.
 	 *
 	 * @return int How many were removed.
+	 * @since 1.0.0
 	 */
 	public static function sweep_at( int $now ): int {
 		$base = self::folder()->path();
@@ -257,6 +264,7 @@ final class Upload {
 	 * transient.
 	 *
 	 * @return Folder
+	 * @since 1.0.0
 	 */
 	public static function folder(): Folder {
 		$id     = Runtime::key();
@@ -310,6 +318,7 @@ final class Upload {
 	 * written takes no file.
 	 *
 	 * @return string|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function directory(): string|WP_Error {
 		$folder  = self::folder();
@@ -328,6 +337,7 @@ final class Upload {
 	 * @param string $path The temporary file.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function contents_look_like( string $path ): string {
 		if ( function_exists( 'finfo_open' ) ) {
@@ -351,6 +361,7 @@ final class Upload {
 	 * @param int $code PHP's own code.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function why( int $code ): string {
 		return match ( $code ) {

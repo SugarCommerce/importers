@@ -25,6 +25,11 @@ beforeEach( () => {
 	view = createView( box );
 } );
 
+/**
+ * The summary's figures.
+ *
+ * @return {Array<string[]>} Each figure's label, value and classes.
+ */
 const figures = () =>
 	[
 		...box.querySelectorAll( '[data-region="summary"] .importers__stat' ),
@@ -34,6 +39,12 @@ const figures = () =>
 		stat.className,
 	] );
 
+/**
+ * Which of the report's buttons are on show.
+ *
+ * @return {Object<string, boolean>} The row, and Import, Back and Start
+ *                                   again, each shown or not.
+ */
 const reportButtons = () => {
 	const actions = box.querySelector( '[data-region="report-actions"]' );
 

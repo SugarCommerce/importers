@@ -36,6 +36,8 @@ use WP_Post;
  * rather than made, and a field that *would* create it is told so rather
  * than being called an error — which is what makes the dry run's answer the
  * same answer the import gives.
+ *
+ * @since 1.0.0
  */
 final class Resolve {
 
@@ -61,6 +63,7 @@ final class Resolve {
 	 * @param bool                 $commit Whether this is the real thing.
 	 *
 	 * @return int|int[]|null|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function entity( mixed $value, array $field, bool $commit = true ): mixed {
 		if ( Check::is_missing( $value ) ) {
@@ -93,6 +96,7 @@ final class Resolve {
 	 * is a term this one should find.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function forget(): void {
 		self::$memo = [];
@@ -106,6 +110,7 @@ final class Resolve {
 	 * @param bool                 $commit Whether this is the real thing.
 	 *
 	 * @return int|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function one( mixed $value, array $field, bool $commit ): int|WP_Error {
 		$type     = (string) ( $field['type'] ?? '' );
@@ -187,6 +192,7 @@ final class Resolve {
 	 * @param string               $match_by How to look.
 	 *
 	 * @return int|null|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function post( mixed $value, array $field, string $match_by ): int|null|WP_Error {
 		$post_type = (string) ( $field['post_type'] ?? 'post' );
@@ -241,6 +247,7 @@ final class Resolve {
 	 * @param callable             $first Runs a query and returns the first id.
 	 *
 	 * @return int|null|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function post_by_meta( mixed $value, array $field, array $args, callable $first ): int|null|WP_Error {
 		$meta_key = (string) ( $field['meta_key'] ?? '' );
@@ -281,6 +288,7 @@ final class Resolve {
 	 * @param string               $match_by How to look.
 	 *
 	 * @return int|null
+	 * @since 1.0.0
 	 */
 	private static function term( mixed $value, array $field, string $match_by ): ?int {
 		$taxonomy = (string) ( $field['taxonomy'] ?? 'category' );
@@ -308,6 +316,7 @@ final class Resolve {
 	 * @param array<string, mixed> $field The field's declaration.
 	 *
 	 * @return int|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function create_term( mixed $value, array $field ): int|WP_Error {
 		$made = wp_insert_term( (string) $value, (string) ( $field['taxonomy'] ?? 'category' ) );
@@ -331,6 +340,7 @@ final class Resolve {
 	 * @param string $match_by How to look.
 	 *
 	 * @return int|null
+	 * @since 1.0.0
 	 */
 	private static function user( mixed $value, string $match_by ): ?int {
 		$by = static function ( string $by, mixed $needle ): ?int {
@@ -359,6 +369,7 @@ final class Resolve {
 	 * @param string               $match_by How to look.
 	 *
 	 * @return int|null
+	 * @since 1.0.0
 	 */
 	private static function attachment( mixed $value, array $field, string $match_by ): ?int {
 		$by_id = static function () use ( $value ): ?int {
@@ -387,6 +398,7 @@ final class Resolve {
 	 * @param string $filename The file name.
 	 *
 	 * @return int|null
+	 * @since 1.0.0
 	 */
 	private static function attachment_by_filename( string $filename ): ?int {
 		if ( '' === $filename ) {

@@ -23,6 +23,8 @@ use SugarCommerce\Text\Text;
  * The page itself is thin: a menu entry, a set of tabs, and a list of things
  * that can be imported. Everything that matters happens per operation, and
  * everything that is hard happens per row.
+ *
+ * @since 1.0.0
  */
 final class Importer {
 
@@ -55,10 +57,12 @@ final class Importer {
 	private string $hook = '';
 
 	/**
-	 * Construct.
+	 * An import screen under an identifier, its configuration over the
+	 * defaults.
 	 *
 	 * @param string               $id     Its identifier.
 	 * @param array<string, mixed> $config Its configuration.
+	 * @since 1.0.0
 	 */
 	public function __construct( string $id, array $config ) {
 		$this->id     = sanitize_key( $id );
@@ -100,6 +104,7 @@ final class Importer {
 	 * @param array<string, mixed> $declared What the configuration said.
 	 *
 	 * @return array<string, array<string, string>>
+	 * @since 1.0.0
 	 */
 	private function normalize_tabs( array $declared ): array {
 		$tabs = [];
@@ -134,6 +139,7 @@ final class Importer {
 	 * Its identifier.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function id(): string {
 		return $this->id;
@@ -146,6 +152,7 @@ final class Importer {
 	 * @param mixed  $fallback Returned when it is not set.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get( string $key, mixed $fallback = null ): mixed {
 		return $this->config[ $key ] ?? $fallback;
@@ -155,6 +162,7 @@ final class Importer {
 	 * Its page slug.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function slug(): string {
 		return (string) $this->config['menu_slug'];
@@ -164,6 +172,7 @@ final class Importer {
 	 * Its tabs.
 	 *
 	 * @return array<string, array<string, string>>
+	 * @since 1.0.0
 	 */
 	public function tabs(): array {
 		return (array) $this->config['tabs'];
@@ -175,6 +184,7 @@ final class Importer {
 	 * @param string $tab A tab, or empty for all of them.
 	 *
 	 * @return array<string, Operation>
+	 * @since 1.0.0
 	 */
 	public function operations( string $tab = '' ): array {
 		if ( '' === $tab ) {
@@ -193,6 +203,7 @@ final class Importer {
 	 * @param string $key Its key.
 	 *
 	 * @return Operation|null
+	 * @since 1.0.0
 	 */
 	public function operation( string $key ): ?Operation {
 		return $this->operations[ sanitize_key( $key ) ] ?? null;
@@ -202,6 +213,7 @@ final class Importer {
 	 * The tab being looked at.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function current_tab(): string {
 		$tabs = array_keys( $this->tabs() );
@@ -216,6 +228,7 @@ final class Importer {
 	 * Whether this user may use the screen.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_permitted(): bool {
 		return current_user_can( (string) $this->config['capability'] );
@@ -225,6 +238,7 @@ final class Importer {
 	 * Whether the request is on this screen.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_current(): bool {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which page is being viewed.
@@ -239,6 +253,7 @@ final class Importer {
 	 * @param string $tab A tab to open it on.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function url( string $tab = '' ): string {
 		global $_parent_pages;
@@ -265,6 +280,7 @@ final class Importer {
 	 * Put the screen on the menu.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function register_menu(): void {
 		$render = fn() => ( new Screen( $this ) )->render();
@@ -295,6 +311,7 @@ final class Importer {
 	 * The screen hook the page was registered under.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function hook(): string {
 		return $this->hook;
@@ -304,6 +321,7 @@ final class Importer {
 	 * Load what the screen needs.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function enqueue(): void {
 		// The required and optional badges. Loaded here rather than when the

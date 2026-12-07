@@ -15,6 +15,8 @@ use SugarCommerce\StatusBadge\StatusBadge;
 /**
  * The screen's steps: choosing a file, matching its columns and the
  * report at the end.
+ *
+ * @since 1.0.0
  */
 trait Steps {
 
@@ -31,6 +33,7 @@ trait Steps {
 	 * @param string    $id        The operation's element id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function choose( Operation $operation, string $id ): void {
 		echo '<section class="importers__section" data-step="choose"><div class="importers__card">';
@@ -100,6 +103,7 @@ trait Steps {
 	 * @param Operation $operation The operation.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function columns( Operation $operation ): void {
 		$badges = new StatusBadge();
@@ -166,6 +170,7 @@ trait Steps {
 	 * @param string $id The operation's element id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function mapping( string $id ): void {
 		printf(
@@ -190,6 +195,7 @@ trait Steps {
 	 * @param string $id The operation's element id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function report( string $id ): void {
 		printf(

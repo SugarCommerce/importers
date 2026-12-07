@@ -26,6 +26,8 @@ use WP_Error;
  * Every message names the field's own label, because the reader is looking at
  * a spreadsheet with a hundred columns and "must be a valid number" on its
  * own tells them nothing about which one.
+ *
+ * @since 1.0.0
  */
 final class Check {
 
@@ -37,6 +39,7 @@ final class Check {
 	 * @param array<string, mixed> $field The field's declaration.
 	 *
 	 * @return WP_Error|null Null when there is nothing wrong with it.
+	 * @since 1.0.0
 	 */
 	public static function value( string $key, mixed $value, array $field ): ?WP_Error {
 		$label = (string) ( $field['label'] ?? $key );
@@ -67,6 +70,7 @@ final class Check {
 	 * @param mixed $value The value.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_missing( mixed $value ): bool {
 		return null === $value || '' === $value || ( is_array( $value ) && [] === $value );
@@ -81,6 +85,7 @@ final class Check {
 	 * @param string               $label The field's label.
 	 *
 	 * @return WP_Error|null
+	 * @since 1.0.0
 	 */
 	private static function of_type( string $type, mixed $value, array $field, string $label ): ?WP_Error {
 		// A separated field holds a list, and every item in it is of the
@@ -159,6 +164,7 @@ final class Check {
 	 * @param string               $label The field's label.
 	 *
 	 * @return WP_Error|null
+	 * @since 1.0.0
 	 */
 	private static function is_a_date( string $value, string $type, array $field, string $label ): ?WP_Error {
 		$format = 'date' === $type ? 'Y-m-d' : 'Y-m-d H:i:s';
@@ -197,6 +203,7 @@ final class Check {
 	 * @param string               $label The field's label.
 	 *
 	 * @return WP_Error|null
+	 * @since 1.0.0
 	 */
 	private static function within_range( mixed $value, array $field, string $label ): ?WP_Error {
 		if ( ! is_numeric( $value ) ) {
@@ -234,6 +241,7 @@ final class Check {
 	 * @param string               $label The field's label.
 	 *
 	 * @return WP_Error|null
+	 * @since 1.0.0
 	 */
 	private static function within_length( mixed $value, array $field, string $label ): ?WP_Error {
 		if ( ! is_string( $value ) ) {
@@ -277,6 +285,7 @@ final class Check {
 	 * @param string               $label The field's label.
 	 *
 	 * @return WP_Error|null
+	 * @since 1.0.0
 	 */
 	private static function among_options( mixed $value, array $field, string $label ): ?WP_Error {
 		$options = $field['options'] ?? null;
@@ -309,6 +318,7 @@ final class Check {
 	 * @param string               $label The field's label.
 	 *
 	 * @return WP_Error|null
+	 * @since 1.0.0
 	 */
 	private static function matching_pattern( mixed $value, array $field, string $label ): ?WP_Error {
 		$pattern = (string) ( $field['pattern'] ?? '' );
@@ -362,6 +372,7 @@ final class Check {
 	 * @param string $code   The code.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function supported( string $holder, string $method, string $code ): bool {
 		$holder = Build::sibling( __NAMESPACE__, 3, $holder );
@@ -377,6 +388,7 @@ final class Check {
 	 * @param string ...$parts What goes in it.
 	 *
 	 * @return WP_Error
+	 * @since 1.0.0
 	 */
 	private static function error( string $code, string $template, string ...$parts ): WP_Error {
 		// phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText -- the template arrived translated.

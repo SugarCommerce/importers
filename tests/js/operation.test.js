@@ -51,12 +51,34 @@ async function upload( file = csv() ) {
 	await settle();
 }
 
+/**
+ * The routes asked, in order.
+ *
+ * @param {Function} apiFetch The stand-in, with its `requests`.
+ * @return {string[]} One route for each request.
+ */
 const routes = ( apiFetch ) => apiFetch.requests.map( ( r ) => r.route );
+/**
+ * The steps on show.
+ *
+ * @return {string[]} Each visible step's name.
+ */
 const shown = () =>
 	[ ...box.querySelectorAll( 'section[data-step]' ) ]
 		.filter( ( section ) => ! section.hidden )
 		.map( ( section ) => section.dataset.step );
+/**
+ * What the screen's alert region says.
+ *
+ * @return {string} Its text.
+ */
 const alerted = () => said( box, 'alert' );
+/**
+ * The mapping's dropdown for one of the importer's fields.
+ *
+ * @param {string} field The field's key.
+ * @return {HTMLSelectElement|null} The dropdown.
+ */
 const select = ( field ) =>
 	box.querySelector(
 		'[data-region="mapping"] select[data-field="' + field + '"]'

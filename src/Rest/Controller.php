@@ -35,6 +35,8 @@ use WP_REST_Server;
  * One plugin's importer would answer the other's requests: its capability,
  * its registry of operations, its process callback writing rows out of a file
  * it was never shown.
+ *
+ * @since 1.0.0
  */
 final class Controller {
 
@@ -52,6 +54,7 @@ final class Controller {
 	 * Attach the routes, once.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function boot(): void {
 		if ( self::$booted ) {
@@ -67,6 +70,7 @@ final class Controller {
 	 * Register them.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register(): void {
 		$namespace = Runtime::rest_namespace();
@@ -194,6 +198,7 @@ final class Controller {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return true|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function may( WP_REST_Request $request ): bool|WP_Error {
 		$importer = Importers::get( (string) $request->get_param( 'page' ) );
@@ -223,6 +228,7 @@ final class Controller {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return Importer|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function importer( WP_REST_Request $request ): Importer|WP_Error {
 		$importer = Importers::get( (string) $request->get_param( 'page' ) );
@@ -238,6 +244,7 @@ final class Controller {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return Operation|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function operation( WP_REST_Request $request ): Operation|WP_Error {
 		$importer = self::importer( $request );

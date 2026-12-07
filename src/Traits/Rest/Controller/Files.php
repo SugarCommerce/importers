@@ -18,6 +18,8 @@ use WP_REST_Response;
 /**
  * The file routes: an upload, its preview, throwing it away, and the
  * sample file.
+ *
+ * @since 1.0.0
  */
 trait Files {
 
@@ -27,6 +29,7 @@ trait Files {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function upload( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$stored = Upload::receive( (string) $request->get_param( 'page' ) );
@@ -46,6 +49,7 @@ trait Files {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function preview( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$file = self::file( $request );
@@ -76,6 +80,7 @@ trait Files {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response
+	 * @since 1.0.0
 	 */
 	public static function discard( WP_REST_Request $request ): WP_REST_Response {
 		return rest_ensure_response(
@@ -89,6 +94,7 @@ trait Files {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function sample( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$operation = self::operation( $request );
@@ -111,6 +117,7 @@ trait Files {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return array<string, mixed>|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function file( WP_REST_Request $request ): array|WP_Error {
 		$file = Upload::find( (string) $request->get_param( 'uuid' ) );

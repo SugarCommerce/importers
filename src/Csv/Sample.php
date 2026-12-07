@@ -26,6 +26,8 @@ use SugarCommerce\Text\Text;
  * The example row is built from each field's own declaration, so a field with
  * `options` shows one of them and a field with a `date_format` shows a date
  * in it. A sample that does not match the rules is worse than none.
+ *
+ * @since 1.0.0
  */
 final class Sample {
 
@@ -36,6 +38,7 @@ final class Sample {
 	 * @param string                              $separator What separates values.
 	 *
 	 * @return string The file's contents.
+	 * @since 1.0.0
 	 */
 	public static function of( array $fields, string $separator = ',' ): string {
 		$handle = fopen( 'php://temp', 'r+' );
@@ -75,6 +78,7 @@ final class Sample {
 	 * @param string               $key   Its key.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function example( array $field, string $key ): string {
 		// Whatever the field itself says is best: it is the only thing that

@@ -21,6 +21,12 @@ const UNREACHABLE =
 const EXPIRED =
 	'This page has been open a long time and your session has expired. Reload the page and try again.';
 
+/**
+ * A request function over a stand-in apiFetch.
+ *
+ * @param {Function} apiFetch The stand-in.
+ * @return {Function} What the screen asks the server with.
+ */
 const ask = ( apiFetch ) =>
 	createAsk( apiFetch, { rest: REST, nonce: 'n0nce' } );
 

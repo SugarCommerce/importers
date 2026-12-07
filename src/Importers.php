@@ -18,6 +18,8 @@ use SugarCommerce\Importers\Utils\Runtime;
 
 /**
  * The registered import screens, and the hooks they share.
+ *
+ * @since 1.0.0
  */
 final class Importers {
 
@@ -42,6 +44,7 @@ final class Importers {
 	 * @param array<string, mixed> $config Its configuration.
 	 *
 	 * @return Importer|null Null when there is nothing for it to import.
+	 * @since 1.0.0
 	 */
 	public static function register( string $id, array $config ): ?Importer {
 		$id = sanitize_key( $id );
@@ -72,6 +75,7 @@ final class Importers {
 	 * Attach the hooks every screen shares, once.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function hook(): void {
 		if ( self::$hooked ) {
@@ -111,6 +115,7 @@ final class Importers {
 	 * @param string $id Its identifier.
 	 *
 	 * @return Importer|null
+	 * @since 1.0.0
 	 */
 	public static function get( string $id ): ?Importer {
 		return self::$importers[ sanitize_key( $id ) ] ?? null;
@@ -123,6 +128,7 @@ final class Importers {
 	 * @param string $tab A tab to open on, or '' for the first.
 	 *
 	 * @return string '' when there is no such screen.
+	 * @since 1.0.0
 	 */
 	public static function url( string $id, string $tab = '' ): string {
 		return self::get( $id )?->url( $tab ) ?? '';
@@ -132,6 +138,7 @@ final class Importers {
 	 * Every registered screen.
 	 *
 	 * @return array<string, Importer>
+	 * @since 1.0.0
 	 */
 	public static function all(): array {
 		return self::$importers;
@@ -143,6 +150,7 @@ final class Importers {
 	 * @param string $id Its identifier.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function unregister( string $id ): bool {
 		$id = sanitize_key( $id );
@@ -160,6 +168,7 @@ final class Importers {
 	 * The screen being looked at, if any.
 	 *
 	 * @return Importer|null
+	 * @since 1.0.0
 	 */
 	public static function current(): ?Importer {
 		foreach ( self::$importers as $importer ) {
@@ -175,6 +184,7 @@ final class Importers {
 	 * Put every screen on the menu.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function register_menus(): void {
 		foreach ( self::$importers as $importer ) {
@@ -191,6 +201,7 @@ final class Importers {
 	 * Load what the screen being looked at needs.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public static function enqueue(): void {
 		self::current()?->enqueue();

@@ -28,6 +28,8 @@ use WP_Error;
  * problem: reading the file, mapping the columns, coercing the strings,
  * checking the rules, turning "Widgets" into a term id. What arrives is a
  * row where every value is what its column said it would be.
+ *
+ * @since 1.0.0
  */
 final class Operation {
 
@@ -46,10 +48,12 @@ final class Operation {
 	private array $config;
 
 	/**
-	 * Construct.
+	 * One kind of import on the screen, its configuration over the
+	 * defaults.
 	 *
 	 * @param string               $key    Its key.
 	 * @param array<string, mixed> $config Its configuration.
+	 * @since 1.0.0
 	 */
 	public function __construct( string $key, array $config ) {
 		$this->key    = sanitize_key( $key );
@@ -99,6 +103,7 @@ final class Operation {
 	 * @param array<string, mixed> $fields The declarations.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	private static function normalize_fields( array $fields ): array {
 		$normalized = [];
@@ -123,6 +128,7 @@ final class Operation {
 	 * Its key.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function key(): string {
 		return $this->key;
@@ -135,6 +141,7 @@ final class Operation {
 	 * @param mixed  $fallback Returned when it is not set.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	public function get( string $key, mixed $fallback = null ): mixed {
 		return $this->config[ $key ] ?? $fallback;
@@ -144,6 +151,7 @@ final class Operation {
 	 * Its columns.
 	 *
 	 * @return array<string, array<string, mixed>>
+	 * @since 1.0.0
 	 */
 	public function fields(): array {
 		return (array) $this->config['fields'];
@@ -153,6 +161,7 @@ final class Operation {
 	 * The columns that must be mapped to something.
 	 *
 	 * @return string[]
+	 * @since 1.0.0
 	 */
 	public function required(): array {
 		return array_keys( array_filter( $this->fields(), static fn( array $field ): bool => ! empty( $field['required'] ) ) );
@@ -162,6 +171,7 @@ final class Operation {
 	 * How many rows to do at a time.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	public function batch_size(): int {
 		return max( 1, min( 1000, (int) $this->config['batch_size'] ) );
@@ -171,6 +181,7 @@ final class Operation {
 	 * Seconds of rows one request may spend, 0 for no limit.
 	 *
 	 * @return float
+	 * @since 1.0.0
 	 */
 	public function time_limit(): float {
 		return max( 0.0, (float) $this->config['time_limit'] );
@@ -180,6 +191,7 @@ final class Operation {
 	 * A file showing what this expects.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function sample(): string {
 		return Sample::of( $this->fields(), (string) $this->config['separator'] );
@@ -189,6 +201,7 @@ final class Operation {
 	 * The name that file should be offered under.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function sample_filename(): string {
 		return sprintf( '%s-sample.csv', $this->key );
@@ -201,6 +214,7 @@ final class Operation {
 	 * report every row as skipped and finish looking successful.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_runnable(): bool {
 		return is_callable( $this->config['process_callback'] );
@@ -213,6 +227,7 @@ final class Operation {
 	 * @param bool                 $commit Whether to import it or only check it.
 	 *
 	 * @return string|WP_Error What happened to it: created, updated or skipped.
+	 * @since 1.0.0
 	 */
 	public function row( array $row, bool $commit = true ): string|WP_Error {
 		$values = Pipeline::row( $row, $this->fields(), $commit );

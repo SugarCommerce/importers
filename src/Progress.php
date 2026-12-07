@@ -27,6 +27,8 @@ use SugarCommerce\Importers\Utils\Runtime;
  * wrong in the same way in every row, and thirty thousand copies of one
  * message is not a report — it is a way of making the browser stop
  * responding. The first hundred are kept and the rest are counted.
+ *
+ * @since 1.0.0
  */
 final class Progress {
 
@@ -48,9 +50,10 @@ final class Progress {
 	private string $id;
 
 	/**
-	 * Construct.
+	 * The progress of one run.
 	 *
 	 * @param string $id The run.
+	 * @since 1.0.0
 	 */
 	public function __construct( string $id ) {
 		$this->id = sanitize_key( $id );
@@ -62,6 +65,7 @@ final class Progress {
 	 * @param int $total How many rows there are.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function begin( int $total ): array {
 		return $this->put(
@@ -84,6 +88,7 @@ final class Progress {
 	 * What has happened so far.
 	 *
 	 * @return array<string, mixed>|null
+	 * @since 1.0.0
 	 */
 	public function read(): ?array {
 		$state = get_transient( $this->key() );
@@ -99,6 +104,7 @@ final class Progress {
 	 * @param array<int, string>      $errors   What went wrong, by row number.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function add( array $outcomes, array $errors = [] ): array {
 		$state = $this->read() ?? $this->begin( 0 );
@@ -128,6 +134,7 @@ final class Progress {
 	 * Mark a run finished.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	public function finish(): array {
 		$state = $this->read() ?? $this->begin( 0 );
@@ -141,6 +148,7 @@ final class Progress {
 	 * Forget a run.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function forget(): void {
 		delete_transient( $this->key() );
@@ -152,6 +160,7 @@ final class Progress {
 	 * @param array<string, mixed> $state The state.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private function put( array $state ): array {
 		set_transient( $this->key(), $state, self::LIFETIME );
@@ -163,6 +172,7 @@ final class Progress {
 	 * Where it is kept.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function key(): string {
 		return Runtime::key( 'run_' . $this->id );

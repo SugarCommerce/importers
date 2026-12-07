@@ -17,11 +17,22 @@ beforeEach( () => {
 	view = createView( box );
 } );
 
+/**
+ * The steps on show.
+ *
+ * @return {string[]} Each visible step's name.
+ */
 const shown = () =>
 	[ ...box.querySelectorAll( 'section[data-step]' ) ]
 		.filter( ( section ) => ! section.hidden )
 		.map( ( section ) => section.dataset.step );
 
+/**
+ * Each step marker's state.
+ *
+ * @return {Object<string, string>} Marker => done, current and
+ *                                  aria-current, joined with `|`.
+ */
 const markers = () =>
 	Object.fromEntries(
 		[ ...box.querySelectorAll( '[data-marker]' ) ].map( ( marker ) => [

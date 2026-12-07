@@ -37,6 +37,12 @@ function server( answers ) {
 	} );
 }
 
+/**
+ * The progress the server reports, of seven rows.
+ *
+ * @param {number} done Rows done.
+ * @return {Object} `done` and `total`.
+ */
 const progress = ( done ) => ( { done, total: 7 } );
 
 describe( 'walking a file', () => {

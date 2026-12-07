@@ -44,6 +44,12 @@ beforeEach( () => {
 	view = createView( box );
 } );
 
+/**
+ * The mapping's dropdown for one of the importer's fields.
+ *
+ * @param {string} field The field's key.
+ * @return {HTMLSelectElement|null} The dropdown.
+ */
 const select = ( field ) =>
 	box.querySelector(
 		'[data-region="mapping"] select[data-field="' + field + '"]'

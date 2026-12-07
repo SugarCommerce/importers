@@ -22,6 +22,8 @@ use WP_REST_Response;
 /**
  * Checking and importing a file a batch at a time, with the columns
  * matched as the person matched them, and the progress so far.
+ *
+ * @since 1.0.0
  */
 trait Batches {
 
@@ -31,6 +33,7 @@ trait Batches {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function run( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$operation = self::operation( $request );
@@ -146,6 +149,7 @@ trait Batches {
 	 * @param WP_REST_Request $request The request.
 	 *
 	 * @return WP_REST_Response|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function progress( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$file = self::file( $request );
@@ -166,6 +170,7 @@ trait Batches {
 	 * @param Operation            $operation The operation.
 	 *
 	 * @return array<string, string>|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function mapping( array $mapping, Operation $operation ): array|WP_Error {
 		$clean = [];
@@ -206,6 +211,7 @@ trait Batches {
 	 * @param array<string, string> $mapping Field key => column name.
 	 *
 	 * @return array<string, mixed>
+	 * @since 1.0.0
 	 */
 	private static function map( array $row, array $mapping ): array {
 		$mapped = [];
@@ -223,6 +229,7 @@ trait Batches {
 	 * @param WP_Error $error The error.
 	 *
 	 * @return WP_Error
+	 * @since 1.0.0
 	 */
 	private static function failed( WP_Error $error ): WP_Error {
 		$error->add_data( [ 'status' => 400 ], $error->get_error_code() );

@@ -35,6 +35,8 @@ use SugarCommerce\Importers\Utils\Runtime;
  * one moment somebody has to understand what the importer wants, so every
  * column says what it holds, whether it is needed and, where the plugin
  * gave one, an example.
+ *
+ * @since 1.0.0
  */
 final class Screen {
 
@@ -76,9 +78,10 @@ final class Screen {
 	private Importer $importer;
 
 	/**
-	 * Construct.
+	 * The page that draws one importer.
 	 *
-	 * @param Importer $importer The screen.
+	 * @param Importer $importer The importer it draws.
+	 * @since 1.0.0
 	 */
 	public function __construct( Importer $importer ) {
 		$this->importer = $importer;
@@ -88,6 +91,7 @@ final class Screen {
 	 * Draw it.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	public function render(): void {
 		if ( ! $this->importer->is_permitted() ) {
@@ -134,6 +138,7 @@ final class Screen {
 	 * @param string $current The tab being looked at.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function tabs( string $current ): void {
 		$tabs = $this->importer->tabs();
@@ -164,6 +169,7 @@ final class Screen {
 	 * @param Operation $operation The operation.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function operation( Operation $operation ): void {
 		$id = sprintf( '%s-%s', $this->importer->id(), $operation->key() );
@@ -207,6 +213,7 @@ final class Screen {
 	 * @param string    $id        The operation's element id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function head( Operation $operation, string $id ): void {
 		$icon = (string) $operation->get( 'icon', '' );
@@ -244,6 +251,7 @@ final class Screen {
 	 * @param string $id The operation's element id.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private function steps( string $id ): void {
 		$names = [

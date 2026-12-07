@@ -37,6 +37,8 @@ use WP_Error;
  * - the consumer's `process_callback`, which is theirs and may write
  * - creating a term that is missing, though the lookup still happens, so a
  *   dry run reports what is missing rather than pretending it is there
+ *
+ * @since 1.0.0
  */
 final class Pipeline {
 
@@ -48,6 +50,7 @@ final class Pipeline {
 	 * @param bool                                $commit Whether this is the real thing.
 	 *
 	 * @return array<string, mixed>|WP_Error The row, or the first thing wrong with it.
+	 * @since 1.0.0
 	 */
 	public static function row( array $row, array $fields, bool $commit = true ): array|WP_Error {
 		$done = [];
@@ -75,6 +78,7 @@ final class Pipeline {
 	 * @param bool                 $commit Whether this is the real thing.
 	 *
 	 * @return mixed|WP_Error
+	 * @since 1.0.0
 	 */
 	public static function field( string $key, mixed $value, array $field, array $row = [], bool $commit = true ): mixed {
 		$type = (string) ( $field['type'] ?? 'string' );
@@ -142,6 +146,7 @@ final class Pipeline {
 	 * @param array<string, mixed> $field  The field's declaration.
 	 *
 	 * @return array<int, mixed>|WP_Error
+	 * @since 1.0.0
 	 */
 	private static function cast_each( array $values, string $type, array $field ): array|WP_Error {
 		$cast = [];
@@ -166,6 +171,7 @@ final class Pipeline {
 	 * @param array<string, mixed> $field The field's declaration.
 	 *
 	 * @return mixed
+	 * @since 1.0.0
 	 */
 	private static function transform( mixed $value, array $field ): mixed {
 		if ( ! is_string( $value ) || '' === $value ) {
@@ -198,6 +204,7 @@ final class Pipeline {
 	 * @param string $separator The character or characters that separate items.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	private static function split( string $value, string $separator ): array {
 		$parts = preg_split( '/[' . preg_quote( $separator, '/' ) . ']/', $value ) ?: [];
@@ -222,6 +229,7 @@ final class Pipeline {
 	 * @param string   $key   The field key.
 	 *
 	 * @return WP_Error
+	 * @since 1.0.0
 	 */
 	private static function in_field( WP_Error $error, string $key ): WP_Error {
 		$error->add_data( [ 'field' => $key ], $error->get_error_code() );
