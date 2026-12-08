@@ -347,7 +347,7 @@ the family is never taken for an unprefixed copy.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 * `sugarcommerce/text` (reading the file), `sugarcommerce/support` (casting a cell), `sugarcommerce/jobs`, `sugarcommerce/status-badge` and `sugarcommerce/plugin`
 
 ## License
